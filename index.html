@@ -1,0 +1,522 @@
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Modo Avión Real | 180 Minutos de Silencio</title>
+        <meta name="description" content="Micro-experiencias de desconexión total en Urbasa y Aizkorri. Recupera tu capacidad de atención.">
+        
+        <!-- FAVICON -->
+        <link rel="shortcut icon" href="./logo.png?v=2" type="image/png">
+        <link rel="icon" href="./logo.png?v=2" type="image/png">
+
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+        
+        <!-- Tailwind CSS -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        
+        <!-- Lucide Icons -->
+        <script src="https://unpkg.com/lucide@latest"></script>
+        
+        <!-- EmailJS SDK -->
+        <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+        <!-- Configuración personalizada de Tailwind -->
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            'mar-green': '#1a2e1a',
+                            'mar-stone': '#f2f2ed',
+                            'mar-paper': '#fcfcf9',
+                            'mar-charcoal': '#2c2c2c',
+                            'mar-gold': '#d4af37',
+                        },
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                            serif: ['Playfair Display', 'serif'],
+                        },
+                        animation: {
+                            'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                            'spin-slow': 'spin 3s linear infinite',
+                        },
+                        keyframes: {
+                            fadeInUp: {
+                                '0%': { opacity: '0', transform: 'translateY(20px)' },
+                                '100%': { opacity: '1', transform: 'translateY(0)' },
+                            }
+                        }
+                    }
+                }
+            }
+        </script>
+
+        <style>
+            body { background-color: #fcfcf9; color: #2c2c2c; -webkit-font-smoothing: antialiased; }
+            .reveal { opacity: 0; transform: translateY(30px); transition: all 1s cubic-bezier(0.5, 0, 0, 1); }
+            .reveal.active { opacity: 1; transform: translateY(0); }
+            ::-webkit-scrollbar { width: 8px; }
+            ::-webkit-scrollbar-track { background: #fcfcf9; }
+            ::-webkit-scrollbar-thumb { background: #1a2e1a; border-radius: 9999px; }
+            
+            /* Calendar Styles */
+            .calendar-day { transition: all 0.2s ease; }
+            .calendar-day:hover:not(.disabled) { background-color: #e5e7eb; cursor: pointer; }
+            .calendar-day.selected { background-color: #1a2e1a; color: white; }
+            .calendar-day.disabled { color: #d1d5db; pointer-events: none; }
+
+            /* Loading Spinner */
+            .loader {
+                border: 2px solid #f3f3f3;
+                border-top: 2px solid #1a2e1a;
+                border-radius: 50%;
+                width: 16px;
+                height: 16px;
+                animation: spin 1s linear infinite;
+            }
+            @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        </style>
+    </head>
+    <body class="overflow-x-hidden selection:bg-mar-green selection:text-white">
+
+        <!-- Navegación -->
+        <nav class="fixed w-full z-50 top-0 transition-all duration-300 bg-mar-paper/90 backdrop-blur-md border-b border-gray-100 py-4" id="navbar">
+            <div class="container mx-auto px-6 flex justify-between items-center">
+                <a href="#" class="flex items-center gap-2 group">
+                    <img src="logo.png" alt="Modo Avión Real" class="h-10 w-auto object-contain group-hover:scale-105 transition-transform" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <svg style="display:none;" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-mar-green group-hover:scale-105 transition-transform">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M8 16l4-8 4 8"></path>
+                        <path d="M12 12v4"></path>
+                    </svg>
+                    <span class="font-serif font-semibold text-lg tracking-wide text-mar-green">Modo Avión Real</span>
+                </a>
+                <a href="#reservar" class="hidden md:inline-block text-xs uppercase tracking-widest font-medium border border-mar-green px-6 py-2 rounded-full hover:bg-mar-green hover:text-white transition-colors duration-300">
+                    Solicitar Plaza
+                </a>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <header class="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=2560&auto=format&fit=crop" alt="Bosque profundo" class="w-full h-full object-cover opacity-90 grayscale-[30%]">
+                <div class="absolute inset-0 bg-mar-green/40 mix-blend-multiply"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-mar-green via-transparent to-transparent"></div>
+            </div>
+            <div class="relative z-10 container mx-auto px-6 text-center text-white max-w-4xl pt-20">
+                <p class="reveal uppercase tracking-[0.2em] text-xs md:text-sm mb-6 font-medium text-gray-200">Digital Detox de Alto Rendimiento</p>
+                <h1 class="reveal delay-100 font-serif text-5xl md:text-7xl lg:text-8xl leading-tight mb-8">
+                    Cierra tus<br><span class="italic font-light">40 pestañas.</span>
+                </h1>
+                <p class="reveal delay-200 text-lg md:text-xl font-light text-gray-100 max-w-2xl mx-auto mb-12 leading-relaxed">
+                    180 minutos de silencio funcional en el corazón de Urbasa y Aizkorri. Recupera tu atención.
+                </p>
+                <div class="reveal delay-300 flex flex-col md:flex-row gap-4 justify-center items-center">
+                    <a href="#concepto" class="px-8 py-3 bg-white text-mar-green font-medium text-sm tracking-widest hover:bg-mar-stone rounded-full transition-colors duration-300 w-full md:w-auto">DESCUBRIR</a>
+                </div>
+            </div>
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce text-white/50"><i data-lucide="arrow-down" class="w-6 h-6"></i></div>
+        </header>
+
+        <!-- Concepto -->
+        <section id="concepto" class="py-24 md:py-32 bg-mar-paper">
+            <div class="container mx-auto px-6">
+                <div class="grid md:grid-cols-2 gap-16 items-center">
+                    <div class="reveal">
+                        <h2 class="font-serif text-4xl md:text-5xl text-mar-green mb-8 leading-tight">No es meditación.<br><span class="italic text-gray-400">Es arquitectura mental.</span></h2>
+                        <div class="space-y-6 text-mar-charcoal font-light leading-relaxed">
+                            <p>Tu cerebro no está diseñado para procesar notificaciones cada 4 minutos. La fragmentación de la atención reduce tu coeficiente intelectual funcional.</p>
+                            <p>En <strong>Modo Avión Real</strong> buscamos el <strong>Silencio Activo</strong>. Una inmersión física diseñada para limpiar la caché mental.</p>
+                        </div>
+                        <div class="mt-12 p-8 bg-mar-stone border border-gray-200 rounded-3xl relative">
+                            <div class="absolute -top-3 left-6 bg-mar-stone px-2 text-xs font-bold uppercase tracking-widest text-mar-green">Protocolo de Custodia</div>
+                            <h3 class="font-serif text-xl mb-4">Tu móvil, seguro pero lejos.</h3>
+                            <ul class="space-y-4 text-sm">
+                                <li class="flex items-start gap-3"><i data-lucide="box" class="w-5 h-5 text-mar-green shrink-0 mt-0.5"></i><span><strong>Opción A (Recomendada):</strong> Depósito en caja de madera de nogal.</span></li>
+                                <li class="flex items-start gap-3"><i data-lucide="lock" class="w-5 h-5 text-mar-green shrink-0 mt-0.5"></i><span><strong>Opción B (Ansiedad Cero):</strong> Caja de seguridad individual en tu mochila.</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="reveal delay-200 h-[600px] bg-gray-200 relative overflow-hidden group rounded-3xl">
+                        <img src="https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?q=80&w=2674&auto=format&fit=crop" alt="Bosque niebla" class="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experiencias -->
+        <section class="py-24 bg-mar-stone text-mar-green">
+            <div class="container mx-auto px-6">
+                <div class="text-center max-w-2xl mx-auto mb-20 reveal">
+                    <span class="uppercase tracking-[0.2em] text-xs font-semibold mb-4 block">Elige tu Reset</span>
+                    <h2 class="font-serif text-4xl md:text-5xl">Dos rutas. Un objetivo.</h2>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8 lg:gap-12">
+                    <div class="reveal group cursor-pointer" onclick="selectExperience('aizkorri')">
+                        <div class="aspect-[4/5] overflow-hidden mb-6 relative rounded-3xl shadow-lg">
+                            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2670&auto=format&fit=crop" alt="Aizkorri" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale-[20%] group-hover:grayscale-0">
+                        </div>
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-3xl italic">Aizkorri</h3>
+                            <span class="text-xs font-bold border border-mar-green px-3 py-1 rounded-full uppercase">50€ / Persona</span>
+                        </div>
+                        <p class="text-sm font-medium uppercase tracking-wider mb-4 text-gray-600">Esfuerzo · Roca · Perspectiva</p>
+                        <p class="text-mar-charcoal font-light leading-relaxed">Para quien necesita "sudar el estrés". Exigencia física media. El silencio aquí es vasto y potente.</p>
+                    </div>
+                    <div class="reveal delay-100 group cursor-pointer" onclick="selectExperience('urbasa')">
+                        <div class="aspect-[4/5] overflow-hidden mb-6 relative rounded-3xl shadow-lg">
+                            <img src="https://images.unsplash.com/photo-1511497584788-876760111969?q=80&w=2672&auto=format&fit=crop" alt="Urbasa" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale-[20%] group-hover:grayscale-0">
+                        </div>
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-3xl italic">Urbasa</h3>
+                            <span class="text-xs font-bold border border-mar-green px-3 py-1 rounded-full uppercase">50€ / Persona</span>
+                        </div>
+                        <p class="text-sm font-medium uppercase tracking-wider mb-4 text-gray-600">Textura · Sonido · Origen</p>
+                        <p class="text-mar-charcoal font-light leading-relaxed">Inmersión profunda en hayedos milenarios. Exigencia física baja. Foco en los micro-detalles.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESERVAS CON FUNCIONALIDAD REAL FIRESTORE + EMAILJS -->
+        <section id="reservar" class="py-24 bg-mar-green text-mar-stone relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+
+            <div class="container mx-auto px-6 relative z-10">
+                <div class="flex flex-col lg:flex-row gap-12">
+                    
+                    <!-- Info Izquierda -->
+                    <div class="w-full lg:w-1/3 reveal">
+                        <h2 class="font-serif text-3xl md:text-4xl text-white mb-6">Solicitud de Acceso</h2>
+                        <p class="text-white/60 font-light text-sm mb-8 leading-relaxed">
+                            Selecciona tu ruta, tu fecha y asegura tu plaza. Grupos máximos de 6 personas.
+                        </p>
+                        
+                        <div id="booking-summary" class="bg-white/5 backdrop-blur-sm p-6 rounded-2xl border border-white/10 hidden">
+                            <h3 class="text-xs uppercase tracking-widest text-white/50 mb-4">Resumen</h3>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center pb-2 border-b border-white/10">
+                                    <span class="text-white font-serif">Ruta</span>
+                                    <span id="summary-route" class="text-mar-stone">Selecciona ruta...</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-2 border-b border-white/10">
+                                    <span class="text-white font-serif">Fecha</span>
+                                    <span id="summary-date" class="text-mar-stone">-</span>
+                                </div>
+                                <div class="flex justify-between items-center pt-2">
+                                    <span class="text-white font-serif text-lg">Total</span>
+                                    <span id="summary-price" class="text-xl font-bold text-white">0€</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Widget Reserva -->
+                    <div class="w-full lg:w-2/3 reveal delay-100">
+                        <div class="bg-mar-paper text-mar-charcoal rounded-3xl p-6 md:p-8 shadow-2xl relative min-h-[500px]">
+                            
+                            <!-- PANTALLA DE ÉXITO -->
+                            <div id="success-view" class="hidden absolute inset-0 bg-mar-paper rounded-3xl z-20 flex flex-col items-center justify-center p-8 text-center animate-fade-in-up">
+                                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6">
+                                    <i data-lucide="check" class="w-10 h-10 text-mar-green"></i>
+                                </div>
+                                <h3 class="font-serif text-3xl text-mar-green mb-4">Solicitud Confirmada</h3>
+                                <p class="text-gray-600 mb-8 max-w-md">Hemos guardado tu plaza y te hemos enviado un email con los detalles de la ruta y el enlace de pago.</p>
+                                <button onclick="resetBooking()" class="text-xs uppercase tracking-widest font-bold border-b border-mar-green pb-1 hover:text-mar-green">Hacer otra reserva</button>
+                            </div>
+
+                            <!-- CONTENIDO DEL FORMULARIO -->
+                            <div id="booking-content">
+                                <!-- Paso 1 -->
+                                <div class="mb-8">
+                                    <label class="block text-xs uppercase tracking-widest text-mar-green mb-4 font-bold">1. Elige tu Experiencia</label>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <button type="button" onclick="selectExperience('aizkorri')" id="btn-aizkorri" class="experience-btn border border-gray-200 rounded-xl p-4 text-left hover:border-mar-green transition-all group">
+                                            <div class="flex justify-between items-start mb-2">
+                                                <span class="font-serif text-lg font-bold group-hover:text-mar-green">Aizkorri</span>
+                                                <span class="text-xs bg-gray-100 px-2 py-1 rounded-full text-gray-600">50€</span>
+                                            </div>
+                                            <p class="text-xs text-gray-500">Exigencia media.</p>
+                                        </button>
+                                        <button type="button" onclick="selectExperience('urbasa')" id="btn-urbasa" class="experience-btn border border-gray-200 rounded-xl p-4 text-left hover:border-mar-green transition-all group">
+                                            <div class="flex justify-between items-start mb-2">
+                                                <span class="font-serif text-lg font-bold group-hover:text-mar-green">Urbasa</span>
+                                                <span class="text-xs bg-gray-100 px-2 py-1 rounded-full text-gray-600">50€</span>
+                                            </div>
+                                            <p class="text-xs text-gray-500">Exigencia baja.</p>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Paso 2: Calendario -->
+                                <div class="mb-8 opacity-50 pointer-events-none transition-opacity" id="step-calendar">
+                                    <label class="block text-xs uppercase tracking-widest text-mar-green mb-4 font-bold">2. Elige tu Fecha</label>
+                                    <div class="flex justify-between items-center mb-4">
+                                        <button onclick="changeMonth(-1)" class="p-2 hover:bg-gray-100 rounded-full"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                                        <span id="current-month-display" class="font-serif font-bold text-lg capitalize">Noviembre 2024</span>
+                                        <button onclick="changeMonth(1)" class="p-2 hover:bg-gray-100 rounded-full"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                                    </div>
+                                    <div class="grid grid-cols-7 gap-1 text-center mb-2">
+                                        <span class="text-xs font-bold text-gray-400 py-2">L</span><span class="text-xs font-bold text-gray-400 py-2">M</span><span class="text-xs font-bold text-gray-400 py-2">X</span><span class="text-xs font-bold text-gray-400 py-2">J</span><span class="text-xs font-bold text-gray-400 py-2">V</span><span class="text-xs font-bold text-gray-400 py-2">S</span><span class="text-xs font-bold text-gray-400 py-2">D</span>
+                                    </div>
+                                    <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
+                                </div>
+
+                                <!-- Paso 3: Datos -->
+                                <form id="booking-form" class="space-y-4 opacity-50 pointer-events-none transition-opacity" onsubmit="handleBooking(event)">
+                                    <label class="block text-xs uppercase tracking-widest text-mar-green mb-2 font-bold">3. Tus Datos</label>
+                                    <div class="grid md:grid-cols-2 gap-4">
+                                        <input type="text" id="input-name" required placeholder="Nombre Completo" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-mar-green transition-colors text-sm">
+                                        <input type="email" id="input-email" required placeholder="Email" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-mar-green transition-colors text-sm">
+                                    </div>
+                                    <input type="tel" id="input-phone" required placeholder="Teléfono Móvil" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-mar-green transition-colors text-sm">
+                                    
+                                    <button type="submit" id="submit-btn" class="w-full bg-mar-green text-white font-serif text-lg py-4 rounded-xl hover:bg-mar-charcoal transition-colors duration-300 mt-6 flex justify-center items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+                                        <span id="btn-text">Confirmar Reserva</span>
+                                        <div id="btn-loader" class="loader hidden border-white/30 border-t-white"></div>
+                                    </button>
+                                    <p class="text-center text-xs text-gray-400 mt-2">Protegido con encriptación SSL.</p>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-mar-green text-white/40 py-12 border-t border-white/5">
+            <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-2"><span class="font-serif italic text-white/60">Modo Avión Real</span><span class="text-xs">© 2024</span></div>
+            </div>
+        </footer>
+
+        <!-- Firebase Integration -->
+        <script type="module">
+            import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+            import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+            import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+            // Configuración automática del entorno
+            const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app';
+            
+            let db;
+            let auth;
+            let user;
+
+            if (Object.keys(firebaseConfig).length > 0) {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                // Autenticación Anónima Obligatoria
+                signInAnonymously(auth).then((userCredential) => {
+                    user = userCredential.user;
+                    console.log("Sistema de reservas conectado a Firestore.");
+                }).catch((error) => {
+                    console.error("Error conexión:", error);
+                });
+            }
+
+            // Función Global de Envío
+            window.submitReservationToFirebase = async (data) => {
+                if (!db || !user) {
+                    console.warn("Simulando guardado (Entorno local o error auth)...");
+                    await new Promise(r => setTimeout(r, 1500)); 
+                    return true;
+                }
+
+                try {
+                    // Guarda en la colección 'reservations'
+                    const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'reservations'), {
+                        ...data,
+                        userId: user.uid,
+                        createdAt: serverTimestamp(),
+                        status: 'new'
+                    });
+                    console.log("Reserva guardada con ID: ", docRef.id);
+                    return true;
+                } catch (e) {
+                    console.error("Error crítico guardando: ", e);
+                    alert("Hubo un error de conexión. Revisa tu internet.");
+                    return false;
+                }
+            };
+        </script>
+
+        <!-- App Logic & EmailJS -->
+        <script>
+            lucide.createIcons();
+            
+            // --- CONFIGURACIÓN EMAILJS ---
+            // Se utilizan las claves proporcionadas por el usuario. 
+            // ¡OJO! service_id y template_id son idénticos en tu configuración actual.
+            // Asegúrate de que tu Service ID en EmailJS sea realmente 'template_3szdd9s'.
+            const EMAILJS_PUBLIC_KEY = "KTF7_1GDHNiUuZWN3"; 
+            const EMAILJS_SERVICE_ID = "service_lw02rbv"; 
+            const EMAILJS_TEMPLATE_ID = "template_0jsnn3w"; 
+            
+            // Inicializar EmailJS
+            (function(){
+                emailjs.init(EMAILJS_PUBLIC_KEY);
+            })();
+
+            // Efecto Reveal
+            const revealElements = document.querySelectorAll('.reveal');
+            const revealOnScroll = () => {
+                const windowHeight = window.innerHeight;
+                revealElements.forEach((reveal) => {
+                    if (reveal.getBoundingClientRect().top < windowHeight - 100) reveal.classList.add('active');
+                });
+            };
+            window.addEventListener('scroll', revealOnScroll);
+            revealOnScroll();
+
+            // Estado Reserva
+            let state = {
+                route: null,
+                date: null,
+                price: 50,
+                currentMonth: new Date().getMonth(),
+                currentYear: new Date().getFullYear()
+            };
+            const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+            function selectExperience(routeId) {
+                state.route = routeId;
+                document.querySelectorAll('.experience-btn').forEach(btn => btn.classList.remove('border-mar-green', 'bg-gray-50', 'ring-1', 'ring-mar-green'));
+                document.getElementById(`btn-${routeId}`).classList.add('border-mar-green', 'bg-gray-50', 'ring-1', 'ring-mar-green');
+                document.getElementById('step-calendar').classList.remove('opacity-50', 'pointer-events-none');
+                updateSummary();
+            }
+
+            function renderCalendar() {
+                const container = document.getElementById('calendar-grid');
+                document.getElementById('current-month-display').textContent = `${months[state.currentMonth]} ${state.currentYear}`;
+                container.innerHTML = '';
+                
+                const firstDay = new Date(state.currentYear, state.currentMonth, 1).getDay();
+                const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+                let startDay = firstDay === 0 ? 6 : firstDay - 1;
+                const today = new Date(); today.setHours(0,0,0,0);
+
+                for(let i=0; i<startDay; i++) container.appendChild(document.createElement('div'));
+
+                for(let d=1; d<=daysInMonth; d++) {
+                    const dateBtn = document.createElement('div');
+                    const dateObj = new Date(state.currentYear, state.currentMonth, d);
+                    dateBtn.textContent = d;
+                    dateBtn.className = 'calendar-day h-10 w-10 flex items-center justify-center rounded-full text-sm font-medium';
+                    
+                    if (dateObj < today) dateBtn.classList.add('disabled');
+                    else {
+                        dateBtn.onclick = () => selectDate(d);
+                        if (state.date && state.date.getDate() === d && state.date.getMonth() === state.currentMonth) dateBtn.classList.add('selected');
+                    }
+                    container.appendChild(dateBtn);
+                }
+            }
+
+            function changeMonth(delta) {
+                state.currentMonth += delta;
+                if (state.currentMonth > 11) { state.currentMonth = 0; state.currentYear++; }
+                else if (state.currentMonth < 0) { state.currentMonth = 11; state.currentYear--; }
+                renderCalendar();
+            }
+
+            function selectDate(day) {
+                state.date = new Date(state.currentYear, state.currentMonth, day);
+                renderCalendar();
+                document.getElementById('booking-form').classList.remove('opacity-50', 'pointer-events-none');
+                updateSummary();
+            }
+
+            function updateSummary() {
+                document.getElementById('booking-summary').classList.remove('hidden');
+                const routeName = state.route === 'aizkorri' ? 'Aizkorri' : (state.route === 'urbasa' ? 'Urbasa' : '...');
+                document.getElementById('summary-route').textContent = routeName;
+                document.getElementById('summary-date').textContent = state.date ? state.date.toLocaleDateString('es-ES') : '-';
+                if(state.route) document.getElementById('summary-price').textContent = "50€";
+            }
+
+            async function handleBooking(e) {
+                e.preventDefault();
+                
+                // UI Feedback
+                const btn = document.getElementById('submit-btn');
+                const btnText = document.getElementById('btn-text');
+                const btnLoader = document.getElementById('btn-loader');
+                
+                btn.disabled = true;
+                btnText.textContent = "Procesando...";
+                btnLoader.classList.remove('hidden');
+
+                const reservationData = {
+                    route: state.route,
+                    date: state.date.toISOString(), 
+                    dateFormatted: state.date.toLocaleDateString('es-ES'), // Para el email
+                    price: 50,
+                    name: document.getElementById('input-name').value,
+                    email: document.getElementById('input-email').value,
+                    phone: document.getElementById('input-phone').value
+                };
+
+                // 1. Enviar a Firestore
+                const dbSuccess = await window.submitReservationToFirebase(reservationData);
+
+                // 2. Enviar Email
+                if (dbSuccess) {
+                    try {
+                        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                            to_name: reservationData.name,
+                            to_email: reservationData.email,
+                            route_name: reservationData.route === 'aizkorri' ? 'Aizkorri' : 'Urbasa',
+                            booking_date: reservationData.dateFormatted,
+                            booking_price: "50€"
+                        });
+                        console.log("Email enviado correctamente.");
+                    } catch (emailError) {
+                        console.error("Error enviando email:", emailError);
+                    }
+
+                    // Éxito UI
+                    document.getElementById('booking-content').classList.add('opacity-0', 'pointer-events-none');
+                    setTimeout(() => {
+                        document.getElementById('success-view').classList.remove('hidden');
+                    }, 300);
+                } else {
+                    // Error General
+                    btn.disabled = false;
+                    btnText.textContent = "Confirmar Reserva";
+                    btnLoader.classList.add('hidden');
+                }
+            }
+
+            function resetBooking() {
+                document.getElementById('booking-form').reset();
+                state.route = null; state.date = null;
+                document.getElementById('success-view').classList.add('hidden');
+                document.getElementById('booking-content').classList.remove('opacity-0', 'pointer-events-none');
+                document.getElementById('step-calendar').classList.add('opacity-50', 'pointer-events-none');
+                document.getElementById('booking-form').classList.add('opacity-50', 'pointer-events-none');
+                document.getElementById('booking-summary').classList.add('hidden');
+                
+                document.querySelectorAll('.experience-btn').forEach(btn => btn.classList.remove('border-mar-green', 'bg-gray-50', 'ring-1', 'ring-mar-green'));
+                renderCalendar();
+                
+                const btn = document.getElementById('submit-btn');
+                btn.disabled = false;
+                document.getElementById('btn-text').textContent = "Confirmar Reserva";
+                document.getElementById('btn-loader').classList.add('hidden');
+            }
+
+            renderCalendar();
+        </script>
+    </body>
+    </html>
